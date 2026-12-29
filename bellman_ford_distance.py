@@ -1,12 +1,9 @@
 # Bellman-Ford Algorithm for Distance Vector Routing
-
 def bellman_ford(vertices, edges, source):
     distance = [float('inf')] * vertices
     previous = [None] * vertices
-
     distance[source] = 0
 
-    # Relax all edges repeatedly
     for _ in range(vertices - 1):
         updated = False
 
@@ -22,7 +19,6 @@ def bellman_ford(vertices, edges, source):
         if not updated:
             break
 
-    # Check for a negative-weight cycle
     for u, v, weight in edges:
         if distance[u] != float('inf'):
             if distance[u] + weight < distance[v]:
@@ -39,48 +35,43 @@ def get_path(previous, destination):
         path.append(current)
         current = previous[current]
 
-    path.reverse()
-    return path
+    return path[::-1]
 
 
-# Routers are represented by numbers:
-# 0 = A, 1 = B, 2 = C, 3 = D, 4 = E, 5 = F, 6 = G
+nodes = ["P", "Q", "R", "S", "T", "U", "V"]
 
-nodes = ["A", "B", "C", "D", "E", "F", "G"]
-
-# Each edge is represented as (source, destination, link cost).
-# Both directions are included because the links are bidirectional.
 edges = [
-    (0, 1, 4), (1, 0, 4),
-    (0, 2, 5), (2, 0, 5),
-    (1, 2, 1), (2, 1, 1),
-    (1, 3, 7), (3, 1, 7),
-    (2, 3, 3), (3, 2, 3),
-    (2, 4, 6), (4, 2, 6),
-    (3, 4, 2), (4, 3, 2),
-    (3, 5, 4), (5, 3, 4),
-    (4, 5, 1), (5, 4, 1),
-    (5, 6, 2), (6, 5, 2)
+    (0, 1, 3), (1, 0, 3),
+    (0, 2, 6), (2, 0, 6),
+    (1, 2, 2), (2, 1, 2),
+    (1, 3, 5), (3, 1, 5),
+    (2, 3, 4), (3, 2, 4),
+    (2, 4, 7), (4, 2, 7),
+    (3, 4, 3), (4, 3, 3),
+    (3, 5, 6), (5, 3, 6),
+    (4, 5, 2), (5, 4, 2),
+    (5, 6, 4), (6, 5, 4)
 ]
 
-print("DISTANCE VECTOR ROUTING - BELLMAN-FORD ALGORITHM")
+print("DISTANCE VECTOR ROUTING - BELLMAN FORD")
 print("Network Nodes:", " ".join(nodes))
 
-source_name = input("Enter source node (A-G): ").strip().upper()
+source_name = input("Enter source node (P-V): ").strip().upper()
 
 if source_name not in nodes:
-    print("Invalid source node. Please enter a node from A to G.")
+    print("Invalid source node")
 else:
     source = nodes.index(source_name)
+
     distance, previous, negative_cycle = bellman_ford(
         len(nodes), edges, source
     )
 
     if negative_cycle:
-        print("Network contains a reachable negative-weight cycle.")
+        print("Negative weight cycle detected")
     else:
-        print("\nDistance Vector Routing Table for Router", source_name)
-        print("-----------------------------------------------")
+        print("\nRouting Table for Router", source_name)
+        print("--------------------------------------")
         print("Destination\tCost\tShortest Path")
 
         for destination in range(len(nodes)):
@@ -88,6 +79,8 @@ else:
                 print(nodes[destination], "\t\tINF\tNo path")
             else:
                 path = get_path(previous, destination)
-                path_names = [nodes[node] for node in path]
-                print(nodes[destination], "\t\t", distance[destination],
-                      "\t", " -> ".join(path_names))
+                path_names = [nodes[i] for i in path]
+
+                print(nodes[destination], "\t\t",
+                      distance[destination], "\t",
+                      " -> ".join(path_names))
